@@ -1,0 +1,8 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, Send } from "lucide-react";
+import type { Product } from "@/lib/products";
+import { Button } from "@/components/ui/button";
+export function ProductCard({ product }: { product: Product }) { return <article className="group flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl">
+  <Link to="/products/$productId" params={{ productId: product.id }} className="relative aspect-square overflow-hidden bg-surface p-3 sm:p-6"><img src={product.image} alt={product.productName} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"/>{product.newProduct && <span className="absolute left-2 top-2 bg-primary px-2 py-1 text-[9px] font-bold uppercase text-primary-foreground sm:left-3 sm:top-3 sm:text-[10px]">New</span>}</Link>
+  <div className="flex flex-1 flex-col p-3 sm:p-5"><p className="mb-2 text-[9px] font-bold uppercase text-primary sm:text-[11px]">{product.category} · {product.subcategory}</p><h3 className="flex-1 font-sans text-[13px] font-bold leading-snug text-foreground sm:text-base">{product.productName}</h3><div className="mt-4 grid gap-2 sm:grid-cols-2"><Button asChild size="sm" variant="outline"><Link to="/products/$productId" params={{ productId: product.id }}>View <ArrowUpRight /></Link></Button><Button asChild size="sm"><Link to="/enquiry" search={{ product: product.productName }}><Send /> Enquire</Link></Button></div></div>
+</article>; }
