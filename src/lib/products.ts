@@ -1,12 +1,7 @@
-import logoAsset from "@/assets/image.png.asset.json";
-import cutoffAsset from "@/assets/image-2.png.asset.json";
-import miterAsset from "@/assets/image-3.png.asset.json";
-import generatorAsset from "@/assets/image-4.png.asset.json";
-import armatureAsset from "@/assets/image-5.png.asset.json";
-import bladeAsset from "@/assets/image-6.png.asset.json";
+import { LOGO_URL as LOGO, IMAGE_CUTOFF, IMAGE_MITER, IMAGE_GENERATOR, IMAGE_ARMATURE, IMAGE_BLADE } from "@/assets/images";
 
 export const BUSINESS_EMAIL = "YOUR_EMAIL_HERE";
-export const LOGO_URL = logoAsset.url;
+export const LOGO_URL = LOGO;
 
 export type Product = {
   id: string;
