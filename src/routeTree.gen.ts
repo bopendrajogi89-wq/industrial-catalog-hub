@@ -15,7 +15,9 @@ import { Route as EnquiryRouteImport } from './routes/enquiry'
 import { Route as NewArrivalsRouteImport } from './routes/new-arrivals'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
+import { Route as CategoriesIndexRouteImport } from './routes/categories.index'
 import { Route as CategoriesCategorySlugRouteImport } from './routes/categories.$categorySlug'
+import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsProductIdRouteImport } from './routes/products.$productId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -48,10 +50,20 @@ const ProductsRoute = ProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CategoriesIndexRoute = CategoriesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CategoriesRoute,
+} as any)
 const CategoriesCategorySlugRoute = CategoriesCategorySlugRouteImport.update({
   id: '/$categorySlug',
   path: '/$categorySlug',
   getParentRoute: () => CategoriesRoute,
+} as any)
+const ProductsIndexRoute = ProductsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProductsRoute,
 } as any)
 const ProductsProductIdRoute = ProductsProductIdRouteImport.update({
   id: '/$productId',
@@ -68,16 +80,18 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRouteWithChildren
   '/categories/$categorySlug': typeof CategoriesCategorySlugRoute
   '/products/$productId': typeof ProductsProductIdRoute
+  '/categories/': typeof CategoriesIndexRoute
+  '/products/': typeof ProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/categories': typeof CategoriesRouteWithChildren
   '/enquiry': typeof EnquiryRoute
   '/new-arrivals': typeof NewArrivalsRoute
   '/privacy': typeof PrivacyRoute
-  '/products': typeof ProductsRouteWithChildren
   '/categories/$categorySlug': typeof CategoriesCategorySlugRoute
   '/products/$productId': typeof ProductsProductIdRoute
+  '/categories': typeof CategoriesIndexRoute
+  '/products': typeof ProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +103,8 @@ export interface FileRoutesById {
   '/products': typeof ProductsRouteWithChildren
   '/categories/$categorySlug': typeof CategoriesCategorySlugRoute
   '/products/$productId': typeof ProductsProductIdRoute
+  '/categories/': typeof CategoriesIndexRoute
+  '/products/': typeof ProductsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,16 +117,18 @@ export interface FileRouteTypes {
     | '/products'
     | '/categories/$categorySlug'
     | '/products/$productId'
+    | '/categories/'
+    | '/products/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/categories'
     | '/enquiry'
     | '/new-arrivals'
     | '/privacy'
-    | '/products'
     | '/categories/$categorySlug'
     | '/products/$productId'
+    | '/categories'
+    | '/products'
   id:
     | '__root__'
     | '/'
@@ -121,6 +139,8 @@ export interface FileRouteTypes {
     | '/products'
     | '/categories/$categorySlug'
     | '/products/$productId'
+    | '/categories/'
+    | '/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -176,12 +196,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/categories/': {
+      id: '/categories/'
+      path: '/'
+      fullPath: '/categories/'
+      preLoaderRoute: typeof CategoriesIndexRouteImport
+      parentRoute: typeof CategoriesRoute
+    }
     '/categories/$categorySlug': {
       id: '/categories/$categorySlug'
       path: '/$categorySlug'
       fullPath: '/categories/$categorySlug'
       preLoaderRoute: typeof CategoriesCategorySlugRouteImport
       parentRoute: typeof CategoriesRoute
+    }
+    '/products/': {
+      id: '/products/'
+      path: '/'
+      fullPath: '/products/'
+      preLoaderRoute: typeof ProductsIndexRouteImport
+      parentRoute: typeof ProductsRoute
     }
     '/products/$productId': {
       id: '/products/$productId'
@@ -195,10 +229,12 @@ declare module '@tanstack/react-router' {
 
 interface CategoriesRouteChildren {
   CategoriesCategorySlugRoute: typeof CategoriesCategorySlugRoute
+  CategoriesIndexRoute: typeof CategoriesIndexRoute
 }
 
 const CategoriesRouteChildren: CategoriesRouteChildren = {
   CategoriesCategorySlugRoute: CategoriesCategorySlugRoute,
+  CategoriesIndexRoute: CategoriesIndexRoute,
 }
 
 const CategoriesRouteWithChildren = CategoriesRoute._addFileChildren(
@@ -207,10 +243,12 @@ const CategoriesRouteWithChildren = CategoriesRoute._addFileChildren(
 
 interface ProductsRouteChildren {
   ProductsProductIdRoute: typeof ProductsProductIdRoute
+  ProductsIndexRoute: typeof ProductsIndexRoute
 }
 
 const ProductsRouteChildren: ProductsRouteChildren = {
   ProductsProductIdRoute: ProductsProductIdRoute,
+  ProductsIndexRoute: ProductsIndexRoute,
 }
 
 const ProductsRouteWithChildren = ProductsRoute._addFileChildren(
