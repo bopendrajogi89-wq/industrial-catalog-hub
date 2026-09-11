@@ -1,9 +1,2 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { CatalogGrid } from "@/components/catalog-grid";
-import { products } from "@/lib/products";
-export const Route = createFileRoute("/products")({
-  validateSearch: (search: Record<string, unknown>) => ({ q: typeof search.q === "string" ? search.q.slice(0, 120) : "" }),
-  head: () => ({ meta: [{ title: "Industrial Products | Agarwal Industrial Mart" },{ name:"description", content:"Search the complete Agarwal Industrial Mart catalog of industrial tools, equipment and components."},{ property:"og:title", content:"Industrial Products | Agarwal Industrial Mart"},{ property:"og:description", content:"Search industrial tools, equipment and components."},{ property:"og:type", content:"website"},{ name:"twitter:card", content:"summary_large_image" }] }), component: Products,
-});
-function Products(){ const { q } = Route.useSearch(); return <div className="page-shell section-space"><PageTitle/><CatalogGrid source={products} initialQuery={q}/></div> }
-function PageTitle(){ return <div className="mb-9 max-w-3xl"><p className="text-xs font-bold uppercase text-primary">Complete catalog</p><h1 className="mt-2 text-5xl font-extrabold uppercase sm:text-7xl">Industrial Products</h1><p className="mt-4 text-muted-foreground">Search by product, brand, category, model or specification.</p></div> }
+import { Outlet, createFileRoute } from "@tanstack/react-router";
+export const Route = createFileRoute("/products")({ component: () => <Outlet /> });
