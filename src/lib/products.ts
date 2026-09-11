@@ -1,12 +1,7 @@
-import logoAsset from "@/assets/image.png.asset.json";
-import cutoffAsset from "@/assets/image-2.png.asset.json";
-import miterAsset from "@/assets/image-3.png.asset.json";
-import generatorAsset from "@/assets/image-4.png.asset.json";
-import armatureAsset from "@/assets/image-5.png.asset.json";
-import bladeAsset from "@/assets/image-6.png.asset.json";
+import { LOGO_URL as LOGO, IMAGE_CUTOFF, IMAGE_MITER, IMAGE_GENERATOR, IMAGE_ARMATURE, IMAGE_BLADE } from "@/assets/images";
 
 export const BUSINESS_EMAIL = "YOUR_EMAIL_HERE";
-export const LOGO_URL = logoAsset.url;
+export const LOGO_URL = LOGO;
 
 export type Product = {
   id: string;
@@ -38,8 +33,8 @@ export const products: Product[] = [
     brand: "Div’sPlus+",
     shortDescription: "High-speed cut-off wheels supplied as a 20-piece pack for stainless steel cutting.",
     description: "Div’sPlus+ cut-off wheels are intended for high-speed stainless steel cutting. The pack contains 20 discs in the specified 355 × 2.5 × 25.4 mm size.",
-    image: cutoffAsset.url,
-    galleryImages: [cutoffAsset.url],
+    image: IMAGE_CUTOFF,
+    galleryImages: [IMAGE_CUTOFF],
     specifications: { Brand: "Div’sPlus+", Size: "355 × 2.5 × 25.4 mm", Quantity: "20 Pcs", Application: "Stainless Steel", Type: "High-Speed Cutting Disc" },
     features: ["High-speed cutting", "20-piece pack"],
     applications: ["Stainless steel cutting"],
@@ -55,8 +50,8 @@ export const products: Product[] = [
     subcategory: "Miter Saws",
     shortDescription: "A heavy-duty compound miter saw for adjustable-angle precision cutting in wood and metal.",
     description: "This compound miter saw is built for precise wood and metal cutting, with adjustable-angle operation and heavy-duty construction.",
-    image: miterAsset.url,
-    galleryImages: [miterAsset.url],
+    image: IMAGE_MITER,
+    galleryImages: [IMAGE_MITER],
     specifications: { Type: "Compound Miter Saw", Application: "Wood & Metal Cutting" },
     features: ["Adjustable Angle", "Precision Cutting", "Heavy-Duty Construction"],
     applications: ["Wood cutting", "Metal cutting"],
@@ -74,8 +69,8 @@ export const products: Product[] = [
     model: "GA-3600E",
     shortDescription: "A 3.0KW, 230V portable petrol generator supplied with a wheel kit for industrial power generation.",
     description: "The GAOCHENG GA-3600E is a heavy-duty portable petrol generator rated at 3.0KW and 230V, with a wheel kit for easier movement.",
-    image: generatorAsset.url,
-    galleryImages: [generatorAsset.url],
+    image: IMAGE_GENERATOR,
+    galleryImages: [IMAGE_GENERATOR],
     specifications: { Brand: "GAOCHENG", Model: "GA-3600E", Power: "3.0KW", Voltage: "230V", Fuel: "Petrol", Type: "Portable Generator", Feature: "Wheel Kit" },
     features: ["Portable design", "Wheel Kit", "Heavy-duty power generation"],
     applications: ["Power generation", "Industrial use"],
@@ -93,8 +88,8 @@ export const products: Product[] = [
     model: "MT0810",
     shortDescription: "A professional-series heavy-duty motor armature rotor for industrial use.",
     description: "The MKR JUMBO MT0810 is a professional-series armature rotor intended for heavy-duty industrial motor applications.",
-    image: armatureAsset.url,
-    galleryImages: [armatureAsset.url],
+    image: IMAGE_ARMATURE,
+    galleryImages: [IMAGE_ARMATURE],
     specifications: { Brand: "MKR JUMBO", Model: "MT0810", "Product Type": "Armature Rotor", Series: "Professional Series", Application: "Industrial Use" },
     features: ["Heavy-duty motor component", "Professional Series"],
     applications: ["Industrial use", "Motor armature replacement"],
@@ -111,8 +106,8 @@ export const products: Product[] = [
     brand: "TRA-POWER",
     shortDescription: "A 150mm diamond saw blade with a 22.23mm bore and 11 segments for high-speed precision cutting.",
     description: "This TRA-POWER diamond saw blade combines a 150mm diameter, 22.23mm bore and 11 segments for high-speed, precise cutting.",
-    image: bladeAsset.url,
-    galleryImages: [bladeAsset.url],
+    image: IMAGE_BLADE,
+    galleryImages: [IMAGE_BLADE],
     specifications: { Brand: "TRA-POWER", Diameter: "150mm", Bore: "22.23mm", Segments: "11" },
     features: ["High Speed", "Precision Cutting"],
     applications: ["Precision cutting"],
