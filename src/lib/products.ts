@@ -245,6 +245,7 @@ const categoryDescriptions: Record<string, string> = {
   "Generators / Power Equipment": "Portable power equipment for industrial and professional requirements.",
   "Motor Parts / Electrical Components": "Motor components and electrical replacement parts for industrial equipment.",
   "Cutting Tools / Diamond Tools": "Diamond cutting tools designed for speed and precision.",
+  "Power Tools / Drilling & Demolition": "Rotary hammers, impact drills and breakers for drilling and demolition work.",
 };
 
 export const categories: Category[] = Array.from(new Set(products.map((product) => product.category))).map((name) => ({
