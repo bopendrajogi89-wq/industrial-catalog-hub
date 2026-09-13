@@ -16,8 +16,8 @@ export function EnquiryForm({ productName = "", compact = false }: Props) {
     window.location.href = `mailto:${BUSINESS_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   }
-  if (sent) return <div className="border-l-4 border-primary bg-accent p-5 text-sm font-medium">Thank you for your enquiry. Your request has been received and our team will contact you by email.</div>;
-  return <form onSubmit={submit} className={`grid gap-4 ${compact ? "" : "rounded-md border border-border bg-card p-5 shadow-sm sm:p-7"}`}>
+  if (sent) return <div className="rounded-2xl bg-accent p-6 text-sm font-medium text-accent-foreground">Thank you for your enquiry. Your request has been received and our team will contact you by email.</div>;
+  return <form onSubmit={submit} className={`grid gap-5 ${compact ? "" : "rounded-3xl bg-surface p-6 sm:p-9"}`}>
     <div className="grid gap-4 sm:grid-cols-2"><Field label="Name *"><Input name="name" required maxLength={100}/></Field><Field label="Company Name"><Input name="company" maxLength={120}/></Field></div>
     <div className="grid gap-4 sm:grid-cols-2"><Field label="Email *"><Input name="email" type="email" required maxLength={255}/></Field><Field label="Quantity"><Input name="quantity" maxLength={50}/></Field></div>
     <Field label={productName ? "Product Name" : "Product / Requirement *"}><Input name="product" defaultValue={productName} readOnly={Boolean(productName)} required maxLength={300}/></Field>
