@@ -31,7 +31,7 @@ function Detail() {
   const [active, setActive] = useState(0);
   const sameCategory = products.filter((item) => item.category === product.category && item.id !== product.id);
   const others = products.filter((item) => item.category !== product.category && item.id !== product.id);
-  const related = [...sameCategory, ...others].slice(0, 12);
+  const related = [...sameCategory, ...others];
 
   return (
     <>
