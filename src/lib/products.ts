@@ -489,8 +489,74 @@ export const categories: Category[] = Array.from(new Set(products.map((product) 
 
 export function getProduct(id: string) { return products.find((product) => product.id === id); }
 export function getCategory(slug: string) { return categories.find((category) => category.slug === slug); }
+function searchableText(product: Product) {
+  return JSON.stringify({ ...product, image: undefined, galleryImages: undefined }).toLowerCase();
+}
+
+function editDistance(a: string, b: string) {
+  if (a === b) return 0;
+  if (!a.length || !b.length) return Math.max(a.length, b.length);
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(row[j - 1]! + 1, prev[j]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = row;
+  }
+  return prev[b.length]!;
+}
+
+/** Allowed typos scale with word length: 3-4 chars -> 1, 5-7 -> 2, 8+ -> 3. */
+function tolerance(word: string) {
+  if (word.length <= 2) return 0;
+  if (word.length <= 4) return 1;
+  if (word.length <= 7) return 2;
+  return 3;
+}
+
+/** Best fuzzy score for one query word against a haystack: 0 = exact substring, higher = worse. */
+function wordScore(word: string, haystack: string, tokens: string[]) {
+  if (haystack.includes(word)) return 0;
+  const limit = tolerance(word);
+  if (!limit) return Infinity;
+  let best = Infinity;
+  for (const token of tokens) {
+    if (Math.abs(token.length - word.length) > limit) {
+      // still allow typo inside a longer token via prefix comparison
+      if (token.length > word.length) {
+        const distance = editDistance(word, token.slice(0, word.length));
+        if (distance <= limit) best = Math.min(best, distance + 0.5);
+      }
+      continue;
+    }
+    const distance = editDistance(word, token);
+    if (distance <= limit) best = Math.min(best, distance);
+    if (best === 1) break;
+  }
+  return best;
+}
+
 export function searchProducts(query: string, source = products) {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return source;
-  return source.filter((product) => JSON.stringify({ ...product, image: undefined, galleryImages: undefined }).toLowerCase().includes(normalized));
+  const words = normalized.split(/\s+/).filter(Boolean);
+
+  const scored = source
+    .map((product) => {
+      const haystack = searchableText(product);
+      const tokens = Array.from(new Set(haystack.split(/[^a-z0-9]+/).filter((token) => token.length > 1)));
+      let total = 0;
+      for (const word of words) {
+        const score = wordScore(word, haystack, tokens);
+        if (score === Infinity) return null;
+        total += score;
+      }
+      // prefer matches in the product name
+      const nameBonus = product.productName.toLowerCase().includes(normalized) ? -1 : 0;
+      return { product, score: total + nameBonus };
+    })
+    .filter((entry): entry is { product: Product; score: number } => entry !== null);
+
+  return scored.sort((a, b) => a.score - b.score).map((entry) => entry.product);
 }

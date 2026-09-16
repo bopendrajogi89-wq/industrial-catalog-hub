@@ -29,7 +29,9 @@ function Detail() {
   const product = Route.useLoaderData();
   const gallery = product.galleryImages.length ? product.galleryImages : [product.image];
   const [active, setActive] = useState(0);
-  const related = products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 3);
+  const sameCategory = products.filter((item) => item.category === product.category && item.id !== product.id);
+  const others = products.filter((item) => item.category !== product.category && item.id !== product.id);
+  const related = [...sameCategory, ...others].slice(0, 12);
 
   return (
     <>
@@ -114,8 +116,14 @@ function Detail() {
                 All categories <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </div>
-            <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-3">
-              {related.map((item) => <ProductCard key={item.id} product={item} />)}
+            <div className="-mx-6 mt-12 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+              <div className="flex snap-x snap-mandatory gap-5">
+                {related.map((item) => (
+                  <div key={item.id} className="w-[72vw] shrink-0 snap-start sm:w-[46%] lg:w-[31%]">
+                    <ProductCard product={item} />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
