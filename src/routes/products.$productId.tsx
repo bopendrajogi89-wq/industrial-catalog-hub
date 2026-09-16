@@ -111,20 +111,15 @@ function Detail() {
               <div>
                 <p className="tech-label text-primary">Same category</p>
                 <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Related products</h2>
+                <p className="mt-2 text-sm text-muted-foreground">Swipe or use the arrows to see all {related.length} products.</p>
               </div>
-              <Link to="/categories" className="group hidden items-center gap-2 text-sm font-semibold sm:inline-flex">
-                All categories <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            </div>
-            <div className="-mx-6 mt-12 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
-              <div className="flex snap-x snap-mandatory gap-5">
-                {related.map((item) => (
-                  <div key={item.id} className="w-[72vw] shrink-0 snap-start sm:w-[46%] lg:w-[31%]">
-                    <ProductCard product={item} />
-                  </div>
-                ))}
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link to="/categories" className="group inline-flex items-center gap-2 text-sm font-semibold">
+                  All categories <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
               </div>
             </div>
+            <RelatedScroller products={related} />
           </div>
         </section>
       )}
