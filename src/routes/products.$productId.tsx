@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUpRight, Check, Send } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Send } from "lucide-react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { ProductCard } from "@/components/product-card";
