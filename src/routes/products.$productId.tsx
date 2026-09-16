@@ -116,8 +116,14 @@ function Detail() {
                 All categories <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </div>
-            <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-3">
-              {related.map((item) => <ProductCard key={item.id} product={item} />)}
+            <div className="-mx-6 mt-12 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+              <div className="flex snap-x snap-mandatory gap-5">
+                {related.map((item) => (
+                  <div key={item.id} className="w-[72vw] shrink-0 snap-start sm:w-[46%] lg:w-[31%]">
+                    <ProductCard product={item} />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
