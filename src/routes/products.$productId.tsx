@@ -135,6 +135,48 @@ function Detail() {
   );
 }
 
+function RelatedScroller({ products }: { products: Product[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const scroll = (dir: "left" | "right") => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.firstElementChild as HTMLElement | null;
+    const gap = 20;
+    const step = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.75;
+    track.scrollBy({ left: dir === "left" ? -step : step, behavior: "smooth" });
+  };
+  return (
+    <div className="relative mt-12">
+      <div
+        ref={trackRef}
+        className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10"
+      >
+        {products.map((item) => (
+          <div key={item.id} className="w-[72vw] shrink-0 snap-start sm:w-[46%] lg:w-[24%] xl:w-[20%]">
+            <ProductCard product={item} />
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => scroll("left")}
+        aria-label="Scroll related products left"
+        className="absolute left-0 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary lg:flex"
+      >
+        <ChevronLeft className="size-5" />
+      </button>
+      <button
+        type="button"
+        onClick={() => scroll("right")}
+        aria-label="Scroll related products right"
+        className="absolute right-0 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary lg:flex"
+      >
+        <ChevronRight className="size-5" />
+      </button>
+    </div>
+  );
+}
+
 function List({ items }: { items: string[] }) {
   return (
     <ul className="mt-5 grid gap-3.5">
