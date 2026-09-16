@@ -1,10 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUpRight, Check, Send } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Send } from "lucide-react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { ProductCard } from "@/components/product-card";
-import { getProduct, products } from "@/lib/products";
+import { getProduct, products, type Product } from "@/lib/products";
 
 export const Route = createFileRoute("/products/$productId")({
   loader: ({ params }) => {
@@ -31,7 +31,7 @@ function Detail() {
   const [active, setActive] = useState(0);
   const sameCategory = products.filter((item) => item.category === product.category && item.id !== product.id);
   const others = products.filter((item) => item.category !== product.category && item.id !== product.id);
-  const related = [...sameCategory, ...others].slice(0, 12);
+  const related = [...sameCategory, ...others];
 
   return (
     <>
@@ -111,20 +111,15 @@ function Detail() {
               <div>
                 <p className="tech-label text-primary">Same category</p>
                 <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Related products</h2>
+                <p className="mt-2 text-sm text-muted-foreground">Swipe or use the arrows to see all {related.length} products.</p>
               </div>
-              <Link to="/categories" className="group hidden items-center gap-2 text-sm font-semibold sm:inline-flex">
-                All categories <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            </div>
-            <div className="-mx-6 mt-12 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
-              <div className="flex snap-x snap-mandatory gap-5">
-                {related.map((item) => (
-                  <div key={item.id} className="w-[72vw] shrink-0 snap-start sm:w-[46%] lg:w-[31%]">
-                    <ProductCard product={item} />
-                  </div>
-                ))}
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link to="/categories" className="group inline-flex items-center gap-2 text-sm font-semibold">
+                  All categories <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
               </div>
             </div>
+            <RelatedScroller products={related} />
           </div>
         </section>
       )}
@@ -137,6 +132,60 @@ function Detail() {
         </div>
       </section>
     </>
+  );
+}
+
+function RelatedScroller({ products }: { products: Product[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const updateBounds = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    setAtStart(track.scrollLeft <= 2);
+    setAtEnd(track.scrollLeft + track.clientWidth >= track.scrollWidth - 2);
+  };
+  const scroll = (dir: "left" | "right") => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.firstElementChild as HTMLElement | null;
+    const gap = 20;
+    const step = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.75;
+    track.scrollBy({ left: dir === "left" ? -step : step, behavior: "smooth" });
+    setTimeout(updateBounds, 350);
+  };
+  return (
+    <div className="relative mt-12">
+      <div
+        ref={trackRef}
+        onScroll={updateBounds}
+        className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10"
+      >
+        {products.map((item) => (
+          <div key={item.id} className="w-[72vw] shrink-0 snap-start sm:w-[46%] lg:w-[24%] xl:w-[20%]">
+            <ProductCard product={item} />
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => scroll("left")}
+        disabled={atStart}
+        aria-label="Scroll related products left"
+        className={`absolute -left-3 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary disabled:opacity-0 lg:flex ${atStart ? "pointer-events-none" : ""}`}
+      >
+        <ChevronLeft className="size-5" />
+      </button>
+      <button
+        type="button"
+        onClick={() => scroll("right")}
+        disabled={atEnd}
+        aria-label="Scroll related products right"
+        className={`absolute -right-3 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary disabled:opacity-0 lg:flex ${atEnd ? "pointer-events-none" : ""}`}
+      >
+        <ChevronRight className="size-5" />
+      </button>
+    </div>
   );
 }
 
