@@ -137,6 +137,14 @@ function Detail() {
 
 function RelatedScroller({ products }: { products: Product[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const updateBounds = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    setAtStart(track.scrollLeft <= 2);
+    setAtEnd(track.scrollLeft + track.clientWidth >= track.scrollWidth - 2);
+  };
   const scroll = (dir: "left" | "right") => {
     const track = trackRef.current;
     if (!track) return;
@@ -144,11 +152,13 @@ function RelatedScroller({ products }: { products: Product[] }) {
     const gap = 20;
     const step = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.75;
     track.scrollBy({ left: dir === "left" ? -step : step, behavior: "smooth" });
+    setTimeout(updateBounds, 350);
   };
   return (
     <div className="relative mt-12">
       <div
         ref={trackRef}
+        onScroll={updateBounds}
         className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10"
       >
         {products.map((item) => (
@@ -160,16 +170,18 @@ function RelatedScroller({ products }: { products: Product[] }) {
       <button
         type="button"
         onClick={() => scroll("left")}
+        disabled={atStart}
         aria-label="Scroll related products left"
-        className="absolute left-0 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary lg:flex"
+        className={`absolute -left-3 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary disabled:opacity-0 lg:flex ${atStart ? "pointer-events-none" : ""}`}
       >
         <ChevronLeft className="size-5" />
       </button>
       <button
         type="button"
         onClick={() => scroll("right")}
+        disabled={atEnd}
         aria-label="Scroll related products right"
-        className="absolute right-0 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary lg:flex"
+        className={`absolute -right-3 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary disabled:opacity-0 lg:flex ${atEnd ? "pointer-events-none" : ""}`}
       >
         <ChevronRight className="size-5" />
       </button>
