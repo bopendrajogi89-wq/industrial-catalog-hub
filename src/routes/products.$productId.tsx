@@ -29,7 +29,9 @@ function Detail() {
   const product = Route.useLoaderData();
   const gallery = product.galleryImages.length ? product.galleryImages : [product.image];
   const [active, setActive] = useState(0);
-  const related = products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 3);
+  const sameCategory = products.filter((item) => item.category === product.category && item.id !== product.id);
+  const others = products.filter((item) => item.category !== product.category && item.id !== product.id);
+  const related = [...sameCategory, ...others].slice(0, 12);
 
   return (
     <>
