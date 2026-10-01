@@ -1,0 +1,2 @@
+- [x] Redesign About page with factual catalog metrics, industrial photography, category links and enquiry CTAs.
+- [ ] Verify desktop/mobile rendering and all CTA/category links.
