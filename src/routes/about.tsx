@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, ClipboardList, Compass, FileText, MessageSquare, PackageCheck, ScanLine, SearchCheck, Settings2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ClipboardList, Compass, FileText, MessageSquare, PackageCheck, ScanLine, SearchCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categories, products } from "@/lib/products";
 import heroImage from "@/assets/about-hero.jpg";
@@ -167,7 +167,7 @@ function Stat({ value, suffix = "", label }: { value: number; suffix?: string; l
   const [display, setDisplay] = useState(value);
   useEffect(() => {
     const element = ref.current;
-    if (!element || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!element || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setVisible(true); return; }
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return;
       observer.disconnect();
@@ -195,5 +195,5 @@ function RevealStep({ index, title, body }: { index: number; title: string; body
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  return <div ref={ref} className={`border-l-2 border-primary/50 pb-2 pl-6 transition-[opacity,transform] duration-700 md:border-l-0 md:border-t md:pl-0 md:pt-6 ${visible ? "opacity-100 translate-y-0" : "opacity-100 translate-y-0"}`} style={{ transitionDelay: `${index * 100}ms` }}><span className="text-4xl font-extrabold text-primary/50">0{index + 1}</span><h3 className="mt-5 text-lg font-bold uppercase">{title}</h3><p className="mt-3 max-w-xs text-sm leading-7 text-muted-foreground">{body}</p></div>;
+  return <div ref={ref} className={`border-l-2 border-primary/50 pb-2 pl-6 transition-[opacity,transform] duration-700 md:border-l-0 md:border-t md:pl-0 md:pt-6 ${visible ? "opacity-100 translate-y-0" : "opacity-60 translate-y-3"}`} style={{ transitionDelay: `${index * 100}ms` }}><span className="text-4xl font-extrabold text-primary/50">0{index + 1}</span><h3 className="mt-5 text-lg font-bold uppercase">{title}</h3><p className="mt-3 max-w-xs text-sm leading-7 text-muted-foreground">{body}</p></div>;
 }

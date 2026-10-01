@@ -177,6 +177,19 @@
   background: radial-gradient(60% 60% at 50% 40%, color-mix(in oklab, var(--primary) 26%, transparent), transparent 70%);
 }
 
+.about-hero-shade {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--industrial) 94%, transparent) 0%, color-mix(in oklab, var(--industrial) 82%, transparent) 40%, color-mix(in oklab, var(--industrial) 32%, transparent) 100%);
+}
+.about-category-shade {
+  background: linear-gradient(0deg, var(--industrial) 0%, color-mix(in oklab, var(--industrial) 72%, transparent) 42%, transparent 100%);
+}
+.about-photo-shade {
+  background: linear-gradient(0deg, color-mix(in oklab, var(--industrial) 86%, transparent), transparent 65%);
+}
+@media (max-width: 640px) {
+  .about-hero-shade { background: linear-gradient(90deg, color-mix(in oklab, var(--industrial) 94%, transparent), color-mix(in oklab, var(--industrial) 64%, transparent)); }
+}
+
 @utility reveal {
   animation: reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
