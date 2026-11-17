@@ -14,36 +14,396 @@ export type Database = {
   }
   public: {
     Tables: {
+      catalog_brands: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          logo_url: string | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id: string
+          logo_url?: string | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          logo_url?: string | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      catalog_categories: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          id: string
+          image_url: string | null
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id: string
+          image_url?: string | null
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      catalog_category_brands: {
+        Row: {
+          brand_id: string
+          category_id: string
+        }
+        Insert: {
+          brand_id: string
+          category_id: string
+        }
+        Update: {
+          brand_id?: string
+          category_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_category_brands_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catalog_category_brands_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      catalog_products: {
+        Row: {
+          active: boolean
+          applications: string[]
+          availability: string
+          brand_id: string | null
+          category_id: string
+          created_at: string
+          description: string
+          featured: boolean
+          features: string[]
+          id: string
+          keywords: string[]
+          model: string | null
+          new_product: boolean
+          product_name: string
+          request_count: number
+          short_description: string
+          sort_order: number
+          subcategory: string
+          updated_at: string
+          view_count: number
+        }
+        Insert: {
+          active?: boolean
+          applications?: string[]
+          availability?: string
+          brand_id?: string | null
+          category_id: string
+          created_at?: string
+          description?: string
+          featured?: boolean
+          features?: string[]
+          id: string
+          keywords?: string[]
+          model?: string | null
+          new_product?: boolean
+          product_name: string
+          request_count?: number
+          short_description?: string
+          sort_order?: number
+          subcategory?: string
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          active?: boolean
+          applications?: string[]
+          availability?: string
+          brand_id?: string | null
+          category_id?: string
+          created_at?: string
+          description?: string
+          featured?: boolean
+          features?: string[]
+          id?: string
+          keywords?: string[]
+          model?: string | null
+          new_product?: boolean
+          product_name?: string
+          request_count?: number
+          short_description?: string
+          sort_order?: number
+          subcategory?: string
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_products_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catalog_products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       enquiries: {
         Row: {
+          city: string | null
           company: string | null
           created_at: string
+          customer_id: string | null
           email: string
           id: string
           message: string
           name: string
+          phone: string | null
           product: string
           quantity: string | null
+          status: string
         }
         Insert: {
+          city?: string | null
           company?: string | null
           created_at?: string
+          customer_id?: string | null
           email: string
           id?: string
           message: string
           name: string
+          phone?: string | null
           product: string
           quantity?: string | null
+          status?: string
         }
         Update: {
+          city?: string | null
           company?: string | null
           created_at?: string
+          customer_id?: string | null
           email?: string
           id?: string
           message?: string
           name?: string
+          phone?: string | null
           product?: string
           quantity?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enquiries_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      enquiry_items: {
+        Row: {
+          brand_name: string
+          created_at: string
+          enquiry_id: string
+          id: string
+          model: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+        }
+        Insert: {
+          brand_name?: string
+          created_at?: string
+          enquiry_id: string
+          id?: string
+          model?: string
+          product_id?: string | null
+          product_name: string
+          quantity?: number
+        }
+        Update: {
+          brand_name?: string
+          created_at?: string
+          enquiry_id?: string
+          id?: string
+          model?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enquiry_items_enquiry_id_fkey"
+            columns: ["enquiry_id"]
+            isOneToOne: false
+            referencedRelation: "enquiries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enquiry_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_images: {
+        Row: {
+          alt_text: string
+          created_at: string
+          id: string
+          image_url: string
+          is_primary: boolean
+          position: number
+          product_id: string
+        }
+        Insert: {
+          alt_text?: string
+          created_at?: string
+          id?: string
+          image_url: string
+          is_primary?: boolean
+          position?: number
+          product_id: string
+        }
+        Update: {
+          alt_text?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          is_primary?: boolean
+          position?: number
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_specifications: {
+        Row: {
+          id: string
+          name: string
+          position: number
+          product_id: string
+          value: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          position?: number
+          product_id: string
+          value: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          position?: number
+          product_id?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_specifications_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          preferences: Json
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          preferences?: Json
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          preferences?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -52,10 +412,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      record_catalog_product_view: {
+        Args: { product_key: string }
+        Returns: undefined
+      }
+      submit_catalog_enquiry: { Args: { payload: Json }; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -182,6 +553,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
