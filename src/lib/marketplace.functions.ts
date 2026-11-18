@@ -1,0 +1,81 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+import { supabase } from "@/integrations/supabase/client";
+import { searchProducts, type Product } from "@/lib/products";
+
+export type CatalogProduct = {
+  id: string; productName: string; category: string; categoryId: string; subcategory: string;
+  brand?: string; brandId?: string; model?: string; shortDescription: string; description: string;
+  image: string; galleryImages: string[]; specifications: Record<string,string>; features: string[];
+  applications: string[]; availability: string; featured: boolean; newProduct: boolean; keywords: string[];
+  viewCount?: number; requestCount?: number;
+};
+export type CatalogCategory = { id: string; name: string; description: string; imageUrl: string; sortOrder: number };
+export type CatalogBrand = { id: string; name: string; description: string; logoUrl: string | null; productCount: number };
+const idSchema = z.string().trim().min(1).max(120);
+
+const mapCatalogRows = (rows: Array<Record<string, unknown>>): CatalogProduct[] => rows.map((row) => {
+  const brandRow = Array.isArray(row.catalog_brands) ? row.catalog_brands[0] : row.catalog_brands;
+  const categoryRow = Array.isArray(row.catalog_categories) ? row.catalog_categories[0] : row.catalog_categories;
+  const images = Array.isArray(row.product_images) ? row.product_images as Array<{image_url:string;position:number}> : [];
+  const specs = Array.isArray(row.product_specifications) ? row.product_specifications as Array<{name:string;value:string;position:number}> : [];
+  return {
+    id: String(row.id), productName: String(row.product_name), category: String((categoryRow as {name?:string}|null)?.name ?? ""), categoryId: String(row.category_id),
+    subcategory: String(row.subcategory), brand: (brandRow as {name?:string}|null)?.name, brandId: typeof row.brand_id === "string" ? row.brand_id : undefined,
+    model: typeof row.model === "string" ? row.model : undefined, shortDescription: String(row.short_description), description: String(row.description),
+    image: images[0]?.image_url ?? "/catalog/image.webp", galleryImages: images.sort((a,b) => a.position-b.position).map((image) => image.image_url),
+    specifications: Object.fromEntries(specs.sort((a,b) => a.position-b.position).map((spec) => [spec.name,spec.value])),
+    features: row.features as string[], applications: row.applications as string[], availability: String(row.availability), featured: Boolean(row.featured),
+    newProduct: Boolean(row.new_product), keywords: row.keywords as string[], viewCount: Number(row.view_count), requestCount: Number(row.request_count),
+  };
+});
+
+async function readCatalog() {
+  const { data, error } = await supabase.from("catalog_products").select("*, catalog_categories(name), catalog_brands(name), product_images(image_url,position), product_specifications(name,value,position)").eq("active", true).order("sort_order");
+  if (error) throw new Error("The product catalog is temporarily unavailable.");
+  return mapCatalogRows((data ?? []) as unknown as Array<Record<string, unknown>>);
+}
+export const listCatalogProducts = createServerFn({method:"GET"}).handler(async () => readCatalog());
+export const listCatalogCategories = createServerFn({method:"GET"}).handler(async () => {
+  const {data,error}=await supabase.from("catalog_categories").select("id,name,description,image_url,sort_order").eq("active",true).order("sort_order");
+  if(error) throw new Error("Categories are temporarily unavailable.");
+  return (data??[]).map((row)=>({id:row.id,name:row.name,description:row.description,imageUrl:row.image_url??"/catalog/image.webp",sortOrder:row.sort_order}));
+});
+export const listCategoryBrands = createServerFn({method:"GET"}).inputValidator((input:{categoryId:string})=>({categoryId:idSchema.parse(input.categoryId)})).handler(async({data})=>{
+  const {data:links,error}=await supabase.from("catalog_category_brands").select("brand_id,catalog_brands(id,name,description,logo_url),catalog_products(id)").eq("category_id",data.categoryId);
+  if(error) throw new Error("Brands are temporarily unavailable.");
+  const unique=new Map<string,CatalogBrand>();
+  for(const link of links??[]){const brand=Array.isArray(link.catalog_brands)?link.catalog_brands[0]:link.catalog_brands;if(!brand)continue;const products=Array.isArray(link.catalog_products)?link.catalog_products:[];unique.set(brand.id,{id:brand.id,name:brand.name,description:brand.description,logoUrl:brand.logo_url,productCount:products.length});}
+  return [...unique.values()].sort((a,b)=>a.name.localeCompare(b.name));
+});
+const enquirySchema=z.object({name:z.string().trim().min(1).max(100),company:z.string().trim().max(120),email:z.string().trim().email().max(254),phone:z.string().trim().min(7).max(30),city:z.string().trim().max(100),message:z.string().trim().min(1).max(2000),items:z.array(z.object({productId:idSchema,quantity:z.number().int().min(1).max(1000000)})).min(1).max(30)});
+export const submitCatalogEnquiry=createServerFn({method:"POST"}).inputValidator((input:unknown)=>enquirySchema.parse(input)).handler(async({data})=>{
+  const {data:id,error}=await supabase.rpc("submit_catalog_enquiry",{payload:data as unknown as Database["public"]["Functions"]["submit_catalog_enquiry"]["Args"]["payload"]});
+  if(error||!id)throw new Error(error?.message??"Your enquiry could not be submitted.");
+  return {id};
+});
+export const recordProductView=createServerFn({method:"POST"}).inputValidator((input:{productId:string})=>({productId:idSchema.parse(input.productId)})).handler(async({data})=>{
+  const {error}=await supabase.rpc("record_catalog_product_view",{product_key:data.productId});if(error)throw new Error("Could not update product analytics.");return {ok:true};
+});
+const statusSchema=z.enum(["pending","contacted","quoted","completed"]);
+export const adminOverview=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ const {data:allowed,error:roleError}=await context.supabase.rpc("has_role",{_user_id:context.userId,_role:"admin"});if(roleError||!allowed)throw new Error("Administrator access required.");
+ const [products,categories,brands,enquiries,recent,requested,viewed]=await Promise.all([
+  context.supabase.from("catalog_products").select("id",{count:"exact",head:true}),context.supabase.from("catalog_categories").select("id",{count:"exact",head:true}),context.supabase.from("catalog_brands").select("id",{count:"exact",head:true}),context.supabase.from("enquiries").select("id",{count:"exact",head:true}),context.supabase.from("enquiries").select("id,name,company,email,phone,city,product,quantity,message,status,created_at,enquiry_items(id,product_id,product_name,brand_name,model,quantity)").order("created_at",{ascending:false}).limit(100),context.supabase.from("catalog_products").select("id,product_name,request_count").order("request_count",{ascending:false}).limit(5),context.supabase.from("catalog_products").select("id,product_name,view_count").order("view_count",{ascending:false}).limit(5),
+ ]); if([products,categories,brands,enquiries,recent,requested,viewed].some((r)=>r.error))throw new Error("Dashboard data could not be loaded.");
+ return {counts:{products:products.count??0,categories:categories.count??0,brands:brands.count??0,enquiries:enquiries.count??0},enquiries:recent.data??[],mostRequested:requested.data??[],mostViewed:viewed.data??[]};
+});
+export const adminSaveCategory=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({id:idSchema,name:z.string().trim().min(1).max(120),description:z.string().trim().max(500),imageUrl:z.string().trim().max(1000),sortOrder:z.number().int().min(-10000).max(10000)}).parse(input)).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_categories").upsert({id:data.id,name:data.name,description:data.description,image_url:data.imageUrl||null,sort_order:data.sortOrder});if(error)throw new Error("Category could not be saved.");return {ok:true};});
+export const adminDeleteCategory=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:{id:string})=>({id:idSchema.parse(input.id)})).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_categories").delete().eq("id",data.id);if(error)throw new Error("This category still contains products, so it could not be deleted.");return {ok:true};});
+export const adminSaveBrand=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({id:idSchema,name:z.string().trim().min(1).max(120),description:z.string().trim().max(500),logoUrl:z.string().trim().max(1000),categoryIds:z.array(idSchema).max(100)}).parse(input)).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_brands").upsert({id:data.id,name:data.name,description:data.description,logo_url:data.logoUrl||null});if(error)throw new Error("Brand could not be saved.");const {error:clearError}=await context.supabase.from("catalog_category_brands").delete().eq("brand_id",data.id);if(clearError)throw new Error("Brand categories could not be updated.");if(data.categoryIds.length){const {error:linkError}=await context.supabase.from("catalog_category_brands").insert(data.categoryIds.map(category_id=>({category_id,brand_id:data.id})));if(linkError)throw new Error("Brand categories could not be updated.");}return {ok:true};});
+export const adminDeleteBrand=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:{id:string})=>({id:idSchema.parse(input.id)})).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_brands").delete().eq("id",data.id);if(error)throw new Error("Brand could not be deleted.");return {ok:true};});
+const productSchema=z.object({id:idSchema,productName:z.string().trim().min(1).max(300),categoryId:idSchema,brandId:z.string().max(120),subcategory:z.string().trim().max(120),model:z.string().trim().max(120),shortDescription:z.string().trim().max(500),description:z.string().trim().max(5000),imageUrl:z.string().trim().min(1).max(1000),availability:z.string().trim().min(1).max(200),featured:z.boolean(),newProduct:z.boolean(),features:z.array(z.string().trim().min(1).max(200)).max(50),applications:z.array(z.string().trim().min(1).max(200)).max(50)});
+export const adminSaveProduct=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>productSchema.parse(input)).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_products").upsert({id:data.id,product_name:data.productName,category_id:data.categoryId,brand_id:data.brandId||null,subcategory:data.subcategory,model:data.model||null,short_description:data.shortDescription,description:data.description,availability:data.availability,featured:data.featured,new_product:data.newProduct,features:data.features,applications:data.applications});if(error)throw new Error("Product could not be saved.");const {error:imageError}=await context.supabase.from("product_images").upsert({product_id:data.id,image_url:data.imageUrl,alt_text:data.productName,position:0,is_primary:true},{onConflict:"id"});if(imageError)throw new Error("The product was saved, but its image could not be updated.");return {ok:true};});
+export const adminDeleteProduct=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:{id:string})=>({id:idSchema.parse(input.id)})).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_products").update({active:false}).eq("id",data.id);if(error)throw new Error("Product could not be removed.");return {ok:true};});
+export const adminUpdateEnquiryStatus=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:{id:string;status:string})=>z.object({id:idSchema,status:statusSchema}).parse(input)).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("enquiries").update({status:data.status}).eq("id",data.id);if(error)throw new Error("Enquiry status could not be updated.");return {ok:true};});
+export type CategoryBrandPair={categoryId:string;brandId:string};
+export function deriveBrandsFromProducts(products:Product[]):Array<{id:string;name:string;count:number}>{const brands=new Map<string,{id:string;name:string;count:number}>();for(const p of products){if(!p.brand)continue;const id=p.brand.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");const item=brands.get(id)??{id,name:p.brand,count:0};item.count++;brands.set(id,item);}return [...brands.values()].sort((a,b)=>a.name.localeCompare(b.name));}
+export function searchCatalog(query:string,items:CatalogProduct[]){const compatible:Product[]=items.map(p=>({id:p.id,productName:p.productName,category:p.category,subcategory:p.subcategory,brand:p.brand,model:p.model,shortDescription:p.shortDescription,description:p.description,image:p.image,galleryImages:p.galleryImages,specifications:p.specifications,features:p.features,applications:p.applications,availability:p.availability,featured:p.featured,newProduct:p.newProduct,keywords:p.keywords}));const byId=new Map(items.map(p=>[p.id,p]));return searchProducts(query,compatible).map(p=>byId.get(p.id)).filter((p):p is CatalogProduct=>p!==undefined);}
+async function assertAdmin(client:typeof supabase,userId:string){const {data,error}=await client.rpc("has_role",{_user_id:userId,_role:"admin"});if(error||!data)throw new Error("Administrator access required.");}

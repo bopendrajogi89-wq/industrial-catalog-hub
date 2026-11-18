@@ -1,2 +1,7 @@
-- [x] Redesign About page with factual catalog metrics, industrial photography, category links and enquiry CTAs.
-- [x] Verify desktop/mobile rendering and all CTA/category links.
+- [x] Plan and design the responsive Spotify-inspired industrial marketplace.
+- [x] Create secure relational catalog, profile, role, product-image/specification, and enquiry structures.
+- [x] Seed all 23 existing products, verified brands, category associations, and product details.
+- [ ] Build shared three-panel marketplace navigation, live category-to-brand-to-product browsing, detail panel, and global search.
+- [ ] Build multi-product enquiry list, expanded validated form, persistent enquiry dock, and saved enquiry details.
+- [ ] Build verified-email administrator sign-in and dashboard management for categories, brands, products, enquiries, and analytics.
+- [ ] Verify public catalog and enquiry journey, authorization behavior, and responsive layouts; document email/storage prerequisites.

@@ -1,0 +1,6 @@
+CREATE POLICY "Anyone can view product catalog images" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'catalog-product-images' AND (storage.foldername(name))[1] = 'catalog');
+CREATE POLICY "Admins can upload product catalog images" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'catalog-product-images' AND public.has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins can update product catalog images" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'catalog-product-images' AND public.has_role(auth.uid(), 'admin')) WITH CHECK (bucket_id = 'catalog-product-images' AND public.has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins can delete product catalog images" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'catalog-product-images' AND public.has_role(auth.uid(), 'admin'));
+REVOKE INSERT ON public.enquiries FROM anon, authenticated;
+DROP POLICY IF EXISTS "Anyone can submit an enquiry" ON public.enquiries;
