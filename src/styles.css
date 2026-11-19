@@ -203,3 +203,76 @@
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Shared Spotify-inspired industrial marketplace surfaces */
+.marketplace-theme {
+  --background: oklch(0.135 0.004 52);
+  --foreground: oklch(0.96 0.004 85);
+  --card: oklch(0.205 0.006 55);
+  --card-foreground: oklch(0.96 0.004 85);
+  --popover: oklch(0.205 0.006 55);
+  --popover-foreground: oklch(0.96 0.004 85);
+  --primary: oklch(0.68 0.18 48);
+  --primary-foreground: oklch(0.14 0.005 50);
+  --secondary: oklch(0.25 0.006 55);
+  --secondary-foreground: oklch(0.96 0.004 85);
+  --muted: oklch(0.22 0.006 55);
+  --muted-foreground: oklch(0.70 0.006 65);
+  --accent: oklch(0.27 0.008 55);
+  --accent-foreground: oklch(0.96 0.004 85);
+  --border: oklch(1 0 0 / 9%);
+  --hairline: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.68 0.18 48);
+  --industrial: oklch(0.12 0.004 52);
+  --industrial-muted: oklch(0.20 0.006 55);
+  --industrial-foreground: oklch(0.96 0.004 85);
+  --surface: oklch(0.18 0.006 55);
+}
+.marketplace-grid { display:grid; grid-template-columns: 248px minmax(0,1fr) 292px; gap:8px; min-height:100svh; padding:8px 8px 92px; }
+.marketplace-sidebar,.marketplace-info,.marketplace-center { background:var(--background); }
+.marketplace-sidebar { position:sticky; top:8px; height:calc(100svh - 108px); min-height:420px; flex-direction:column; overflow:hidden; border-radius:12px; background:oklch(0.105 0.004 52); }
+.marketplace-center { min-width:0; overflow:visible; }
+.marketplace-info { position:sticky; top:8px; height:calc(100svh - 108px); min-height:420px; overflow:hidden; border-radius:12px; background:oklch(0.105 0.004 52); }
+.marketplace-topbar { display:flex; min-height:68px; align-items:center; justify-content:space-between; gap:12px; border-radius:12px; padding:10px 16px; background:color-mix(in oklab, var(--background) 92%, transparent); backdrop-filter:blur(18px); }
+.marketplace-main { min-height:calc(100svh - 190px); margin-top:8px; padding:clamp(18px,3vw,34px); padding-bottom:116px; overflow:hidden; border-radius:12px; background:linear-gradient(180deg, oklch(0.21 0.008 55) 0%, var(--background) 460px); }
+.marketplace-nav-link,.marketplace-side-category { display:flex; align-items:center; gap:13px; min-width:0; border-radius:7px; padding:10px 12px; color:var(--muted-foreground); font-size:13px; font-weight:650; transition:background-color .18s ease,color .18s ease; }
+.marketplace-nav-link svg { width:20px;height:20px; }
+.marketplace-nav-link:hover,.marketplace-side-category:hover { color:var(--foreground); background:var(--card); }
+.marketplace-side-category { gap:10px; font-weight:500; }
+.marketplace-side-category.active { background:var(--card); color:var(--foreground); }
+.marketplace-category-list { scrollbar-width:thin; scrollbar-color:var(--secondary) transparent; }
+.marketplace-mobile-cats { gap:8px; overflow-x:auto; padding:0 8px 8px; scrollbar-width:none; }
+.marketplace-mobile-cats::-webkit-scrollbar { display:none; }
+.marketplace-category-pill { flex:none; border-radius:999px; background:var(--card); padding:9px 14px; font-size:12px; color:var(--muted-foreground); }
+.marketplace-category-pill:hover { color:var(--foreground); background:var(--secondary); }
+.marketplace-suggestions { position:absolute; top:calc(100% + 8px); z-index:70; width:100%; max-height:min(65vh,480px); overflow:auto; border:1px solid var(--border); border-radius:12px; background:var(--card); padding:6px; box-shadow:0 18px 50px oklch(0 0 0 / 45%); }
+.marketplace-suggestion { display:flex; width:100%; align-items:center; gap:12px; border:0; border-radius:8px; background:transparent; padding:9px; text-align:left; }
+.marketplace-suggestion:hover { background:var(--secondary); }
+.marketplace-suggestion img { width:44px;height:44px;flex:none;border-radius:6px;background:var(--background);object-fit:contain; }
+.marketplace-enquiry-dock { position:fixed; z-index:50; bottom:8px; left:calc(248px + 16px); right:calc(292px + 16px); display:grid; min-height:72px; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:18px; border:1px solid var(--border); border-radius:12px; background:color-mix(in oklab, oklch(0.18 0.006 55) 95%, transparent); padding:10px 16px; box-shadow:0 8px 32px oklch(0 0 0 / 28%); backdrop-filter:blur(18px); }
+.marketplace-dock-thumb { display:grid;width:48px;height:48px;flex:none;place-items:center;overflow:hidden;border-radius:7px;background:var(--secondary); }
+.marketplace-dock-thumb img { width:100%;height:100%;object-fit:contain; }
+.marketplace-mobile-dock { display:none; }
+.marketplace-mobile-drawer { position:relative; z-index:2; display:flex; height:100%; width:min(88vw,340px); flex-direction:column; overflow:hidden; border-right:1px solid var(--border); background:oklch(0.105 0.004 52); box-shadow:18px 0 48px oklch(0 0 0 / 40%); }
+.marketplace-home-hero { position:relative; overflow:hidden; min-height:300px; border-radius:12px; background:linear-gradient(90deg, oklch(0.14 0.008 48 / 97%) 0%, oklch(0.14 0.008 48 / 72%) 52%, oklch(0.14 0.008 48 / 10%) 100%); }
+.marketplace-home-hero img { position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:60% 42%;opacity:.52; }
+.marketplace-category-card { position:relative; display:flex; min-height:88px; align-items:center; gap:14px; overflow:hidden; border-radius:8px; background:var(--card); padding:10px; transition:background-color .18s ease,transform .18s ease; }
+.marketplace-category-card:hover { transform:translateY(-2px); background:var(--secondary); }
+.marketplace-category-card img { width:72px;height:68px;flex:none;object-fit:cover;border-radius:6px;background:var(--background); }
+.marketplace-brand-card { display:flex; min-width:0; align-items:center; gap:15px; border-radius:10px; background:var(--card); padding:15px; transition:background-color .18s ease,transform .18s ease; }
+.marketplace-brand-card:hover { background:var(--secondary);transform:translateY(-2px); }
+.marketplace-brand-logo { display:grid;width:62px;height:62px;flex:none;place-items:center;border-radius:8px;background:var(--background);font-family:var(--font-display);font-size:14px;font-weight:800;color:var(--primary); }
+.marketplace-product-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr)); gap:16px; }
+.marketplace-feature-card { min-width:0; border-radius:10px; background:var(--card); padding:12px; transition:background-color .18s ease,transform .18s ease; }
+.marketplace-feature-card:hover { background:var(--secondary);transform:translateY(-2px); }
+.marketplace-feature-image { overflow:hidden; border-radius:8px; background:var(--background); }
+.marketplace-feature-image img { aspect-ratio:1;width:100%;object-fit:contain;transition:transform .35s ease; }
+.marketplace-feature-card:hover .marketplace-feature-image img { transform:scale(1.045); }
+.marketplace-admin-table { width:100%;border-collapse:collapse; }
+.marketplace-admin-table th,.marketplace-admin-table td { border-bottom:1px solid var(--border);padding:12px 10px;text-align:left;vertical-align:top;font-size:13px; }
+.marketplace-admin-table th { color:var(--muted-foreground);font-size:10px;text-transform:uppercase;letter-spacing:.1em; }
+@media (max-width:1279px) and (min-width:1024px) { .marketplace-grid { grid-template-columns:228px minmax(0,1fr); } .marketplace-info { display:none; } .marketplace-enquiry-dock { left:calc(228px + 16px);right:16px; } }
+@media (max-width:1023px) { .marketplace-grid { display:block; padding:8px 8px 102px; } .marketplace-topbar { min-height:60px;padding:8px 10px; } .marketplace-main { min-height:calc(100svh - 176px);margin-top:0;padding:16px 12px 120px; } .marketplace-enquiry-dock { display:none; } .marketplace-mobile-dock { position:fixed;z-index:50;right:8px;bottom:8px;left:8px;display:block; } .marketplace-mobile-dock .marketplace-enquiry-dock { position:static;display:grid;min-height:66px;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 10px; } .marketplace-mobile-dock .marketplace-dock-thumb {width:42px;height:42px;} .marketplace-home-hero { min-height:320px; } }
+@media (max-width:640px) { .marketplace-product-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; } .marketplace-home-hero { min-height:330px; } .marketplace-category-card { min-height:74px;gap:9px;padding:8px; } .marketplace-category-card img { width:54px;height:56px; } .marketplace-feature-card {padding:8px;} }
+@media (prefers-reduced-motion:reduce) { .marketplace-theme * { scroll-behavior:auto!important; transition-duration:.01ms!important;animation-duration:.01ms!important; } }
