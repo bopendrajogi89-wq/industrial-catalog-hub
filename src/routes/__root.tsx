@@ -7,12 +7,16 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { MarketplaceShell } from "@/components/marketplace-shell";
+import { listCatalogCategories, listCatalogProducts } from "@/lib/marketplace.functions";
+
+const RootErrorComponent = lazy(async () => ({ default: ErrorView }));
 
 function NotFoundComponent() {
   return (
@@ -75,6 +79,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async () => {
+    const [categories, products] = await Promise.all([listCatalogCategories(), listCatalogProducts()]);
+    return { categories, products };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -100,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
-  errorComponent: ErrorComponent,
+  errorComponent: RootErrorComponent,
 });
 
 function RootShell({ children }: { children: ReactNode }) {
@@ -119,12 +127,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { categories, products } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SiteHeader />
-      <main><Outlet /></main>
-      <SiteFooter />
+      <MarketplaceShell categories={categories} products={products}>
+        <Outlet />
+      </MarketplaceShell>
     </QueryClientProvider>
   );
 }
+
+void SiteHeader;
+void SiteFooter;
