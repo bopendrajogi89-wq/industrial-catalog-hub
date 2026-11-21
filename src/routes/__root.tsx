@@ -11,12 +11,10 @@ import { lazy, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
 import { MarketplaceShell } from "@/components/marketplace-shell";
 import { listCatalogCategories, listCatalogProducts } from "@/lib/marketplace.functions";
 
-const RootErrorComponent = lazy(async () => ({ default: ErrorView }));
+const RootErrorComponent = lazy(async () => ({ default: (props: { error: Error; reset: () => void }) => <ErrorComponent {...props} /> }));
 
 function NotFoundComponent() {
   return (
@@ -138,5 +136,3 @@ function RootComponent() {
   );
 }
 
-void SiteHeader;
-void SiteFooter;
