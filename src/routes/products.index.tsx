@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMarketplaceData } from "@/components/marketplace-shell";
-import { EmptyState, ProductGrid, SearchForm } from "@/routes/index";
+import { EmptyState, ProductGrid, SearchForm } from "@/components/marketplace-catalog";
 import { searchCatalog } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/products/")({
@@ -20,6 +20,6 @@ export const Route = createFileRoute("/products/")({
 });
 
 function Products() {
- const {q,category,brand}=Route.useSearch();const {products,categories}=useMarketplaceData();const [query,setQuery]=useState(q);const results=useMemo(()=>searchCatalog(q,products).filter(p=>(!category||p.categoryId===category)&&(!brand||p.brandId===brand)),[q,products,category,brand]);const categoryName=categories.find(row=>row.id===category)?.name;
- return <div className="grid gap-6"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Complete catalog{categoryName?` · ${categoryName}`:""}</p><h1 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">{brand?`${results[0]?.brand??"Brand"} products`:"Industrial Products"}</h1><p className="mt-2 text-sm text-muted-foreground">{results.length} {results.length===1?"product":"products"} · Search names, brands, models and specifications.</p></div><SearchForm query={query} setQuery={setQuery} onSubmit={()=>void Route.useNavigate()({search:{q:query,category,brand}})}/>{results.length?<ProductGrid products={results}/>:<EmptyState/>}</div>;
+ const {q,category,brand}=Route.useSearch();const {products,categories}=useMarketplaceData();const [query,setQuery]=useState(q);const navigate=useNavigate({from:"/products/"});const results=useMemo(()=>searchCatalog(q,products).filter(p=>(!category||p.categoryId===category)&&(!brand||p.brandId===brand)),[q,products,category,brand]);const categoryName=categories.find(row=>row.id===category)?.name;
+ return <div className="grid gap-6"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Complete catalog{categoryName?` · ${categoryName}`:""}</p><h1 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">{brand?`${results[0]?.brand??"Brand"} products`:"Industrial Products"}</h1><p className="mt-2 text-sm text-muted-foreground">{results.length} {results.length===1?"product":"products"} · Search names, brands, models and specifications.</p></div><SearchForm query={query} setQuery={setQuery} onSubmit={()=>void navigate({search:{q:query,category,brand}})}/>{results.length?<ProductGrid products={results}/>:<EmptyState/>}</div>;
 }
