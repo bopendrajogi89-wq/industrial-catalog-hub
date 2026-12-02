@@ -30,7 +30,7 @@ export function SiteHeader() {
 
   function search(event: FormEvent) {
     event.preventDefault();
-    void navigate({ to: "/products", search: { q: query } });
+    void navigate({ to: "/products", search: { q: query, category: "", brand: "" } });
     setOpen(false);
     setSearchOpen(false);
   }
@@ -38,7 +38,7 @@ export function SiteHeader() {
   return (
     <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "border-b border-hairline bg-background/80 backdrop-blur-xl" : "bg-background"}`}>
       <div className="page-shell grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 lg:grid-cols-[auto_1fr_auto]">
-        <Link to="/" aria-label="Agarwal Industrial Mart home" className="flex min-w-0 items-center gap-3">
+        <Link to="/" search={{q:""}} aria-label="Agarwal Industrial Mart home" className="flex min-w-0 items-center gap-3">
           <img src={LOGO_URL} alt="Agarwal Industrial Mart" className="h-11 w-11 shrink-0 object-contain" />
           <span className="min-w-0 leading-tight">
             <span className="block truncate font-display text-[17px] font-extrabold tracking-tight">Agarwal Industrial Mart</span>
@@ -53,7 +53,7 @@ export function SiteHeader() {
               <Link
                 key={to}
                 to={to}
-                {...(to === "/products" ? { search: { q: "" } } : {})}
+                {...(to === "/products" ? { search: { q: "", category: "", brand: "" } } : {})}
                 {...(to === "/enquiry" ? { search: { product: "" } } : {})}
                 className={`group relative px-3.5 py-2 text-sm font-medium transition-colors ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
@@ -101,7 +101,7 @@ export function SiteHeader() {
               <Link
                 key={to}
                 to={to}
-                {...(to === "/products" ? { search: { q: "" } } : {})}
+                {...(to === "/products" ? { search: { q: "", category: "", brand: "" } } : {})}
                 {...(to === "/enquiry" ? { search: { product: "" } } : {})}
                 onClick={() => setOpen(false)}
                 className="border-b border-hairline py-4 text-base font-medium"

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { BUSINESS_EMAIL } from "@/lib/products";
+import { useMarketplaceCart } from "@/components/marketplace-shell";
 
 export const Route = createFileRoute("/enquiry")({
   validateSearch: (search: Record<string, unknown>) => ({ product: typeof search["product"] === "string" ? String(search["product"]).slice(0, 300) : "" }),

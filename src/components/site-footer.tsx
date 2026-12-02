@@ -20,7 +20,7 @@ export function SiteFooter() {
         <div>
           <p className="tech-label opacity-50">Catalog</p>
           <div className="mt-5 grid gap-3 text-sm opacity-80">
-            <Link to="/products" search={{ q: "" }} className="w-fit hover:text-primary">Products</Link>
+            <Link to="/products" search={{ q: "", category: "", brand: "" }} className="w-fit hover:text-primary">Products</Link>
             <Link to="/categories" className="w-fit hover:text-primary">Categories</Link>
             <Link to="/new-arrivals" className="w-fit hover:text-primary">New Arrivals</Link>
             <Link to="/about" className="w-fit hover:text-primary">About Us</Link>

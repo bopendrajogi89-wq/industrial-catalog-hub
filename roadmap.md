@@ -5,3 +5,4 @@
 - [ ] Build multi-product enquiry list, expanded validated form, persistent enquiry dock, and saved enquiry details.
 - [ ] Build verified-email administrator sign-in and dashboard management for categories, brands, products, enquiries, and analytics.
 - [ ] Verify public catalog and enquiry journey, authorization behavior, and responsive layouts; document email/storage prerequisites.
+- [x] Keep enquiry contact email-only; do not add WhatsApp messaging or links.
