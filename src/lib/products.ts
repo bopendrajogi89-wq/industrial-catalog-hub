@@ -6,7 +6,7 @@ import {
   IMAGE_DIVS_PRO_ANGLE_GRINDER_STAND, IMAGE_METRAVI_EARTH_TESTER,
 } from "@/assets/images";
 
-export const BUSINESS_EMAIL = "YOUR_EMAIL_HERE";
+export const BUSINESS_EMAIL = "vanshdeepagarwal9554@gmail.com";
 export const LOGO_URL = LOGO;
 
 export type Product = {

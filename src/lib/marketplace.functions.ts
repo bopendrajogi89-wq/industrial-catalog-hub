@@ -15,6 +15,14 @@ export type CatalogProduct = {
 export type CatalogCategory = { id: string; name: string; description: string; imageUrl: string; sortOrder: number };
 export type CatalogBrand = { id: string; name: string; description: string; logoUrl: string | null; productCount: number };
 const idSchema = z.string().trim().min(1).max(120);
+async function signedAssetMap(urls:string[]){
+ const paths=[...new Set(urls.filter(url=>url.startsWith("storage://catalog-product-images/")))];
+ if(!paths.length)return new Map<string,string>();
+ const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+ const rows=await Promise.all(paths.map(async path=>{const storagePath=path.slice("storage://catalog-product-images/".length);const {data,error}=await supabaseAdmin.storage.from("catalog-product-images").createSignedUrl(storagePath,3600);return error?null:[path,data.signedUrl] as const;}));
+ return new Map(rows.filter((item):item is readonly [string,string]=>item!==null));
+}
+function resolveImageUrl(url:string|null|undefined, signed:Map<string,string>){const value=url??"/catalog/image.webp";return signed.get(value)??value;}
 function publicServerClient(){
  const url=process.env["SUPABASE_URL"];
  const key=process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -47,28 +55,22 @@ async function readCatalog() {
   const client=publicServerClient();
   const { data, error } = await client.from("catalog_products").select("*, catalog_categories(name), catalog_brands(name), product_images(image_url,position), product_specifications(name,value,position)").eq("active", true).order("sort_order");
   if (error) throw new Error("The product catalog is temporarily unavailable.");
-  return mapCatalogRows((data ?? []) as unknown as Array<Record<string, unknown>>);
+  const products=mapCatalogRows((data ?? []) as unknown as Array<Record<string, unknown>>);
+  const signed=await signedAssetMap(products.flatMap(product=>product.galleryImages));
+  for(const product of products){product.galleryImages=product.galleryImages.map(image=>resolveImageUrl(image,signed));product.image=product.galleryImages[0]??product.image;}
+  return products;
 }
-export const listCatalogProducts = createServerFn({method:"GET"}).handler(async () => {
- const products=await readCatalog();
- const privateImages=products.flatMap(product=>product.galleryImages.filter(url=>url.startsWith("storage://")).map(url=>({productId:product.id,url})));
- if(privateImages.length){
-  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
-  const signed=await Promise.all(privateImages.map(async image=>{const path=image.url.slice("storage://catalog-product-images/".length);const {data,error}=await supabaseAdmin.storage.from("catalog-product-images").createSignedUrl(path,3600);return error?null:{productId:image.productId,path:image.url,url:data.signedUrl};}));
-  const byPath=new Map(signed.filter((item):item is NonNullable<typeof item>=>item!==null).map(item=>[item.path,item.url]));
-  for(const product of products){product.galleryImages=product.galleryImages.map(url=>byPath.get(url)??url);product.image=product.galleryImages[0]??product.image;}
- }
- return products;
-});
+export const listCatalogProducts = createServerFn({method:"GET"}).handler(async () => readCatalog());
 export const listCatalogCategories = createServerFn({method:"GET"}).handler(async () => {
   const client=publicServerClient();
   const {data,error}=await client.from("catalog_categories").select("id,name,description,image_url,sort_order").eq("active",true).order("sort_order");
   if(error) throw new Error("Categories are temporarily unavailable.");
-  return (data??[]).map((row)=>({id:row.id,name:row.name,description:row.description,imageUrl:row.image_url??"/catalog/image.webp",sortOrder:row.sort_order}));
+  const signed=await signedAssetMap((data??[]).map(row=>row.image_url??""));
+  return (data??[]).map((row)=>({id:row.id,name:row.name,description:row.description,imageUrl:resolveImageUrl(row.image_url,signed),sortOrder:row.sort_order}));
 });
 export const getCatalogCategory=createServerFn({method:"GET"}).inputValidator((input:{categoryId:string})=>({categoryId:idSchema.parse(input.categoryId)})).handler(async({data})=>{
  const client=publicServerClient();const {data:row,error}=await client.from("catalog_categories").select("id,name,description,image_url,sort_order").eq("id",data.categoryId).eq("active",true).maybeSingle();
- if(error)throw new Error("Category is temporarily unavailable.");if(!row)return null;return {id:row.id,name:row.name,description:row.description,imageUrl:row.image_url??"/catalog/image.webp",sortOrder:row.sort_order};
+  if(error)throw new Error("Category is temporarily unavailable.");if(!row)return null;const signed=await signedAssetMap([row.image_url??""]);return {id:row.id,name:row.name,description:row.description,imageUrl:resolveImageUrl(row.image_url,signed),sortOrder:row.sort_order};
 });
 export const listCategoryBrands = createServerFn({method:"GET"}).inputValidator((input:{categoryId:string})=>({categoryId:idSchema.parse(input.categoryId)})).handler(async({data})=>{
   const client=publicServerClient();
@@ -76,13 +78,15 @@ export const listCategoryBrands = createServerFn({method:"GET"}).inputValidator(
   if(error||productsError) throw new Error("Brands are temporarily unavailable.");
   const unique=new Map<string,CatalogBrand>();
   for(const link of links??[]){const brand=Array.isArray(link.catalog_brands)?link.catalog_brands[0]:link.catalog_brands;if(!brand)continue;const count=(products??[]).filter(product=>product.brand_id===brand.id).length;if(count)unique.set(brand.id,{id:brand.id,name:brand.name,description:brand.description,logoUrl:brand.logo_url,productCount:count});}
-  return [...unique.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const rows=[...unique.values()].sort((a,b)=>a.name.localeCompare(b.name));const signed=await signedAssetMap(rows.flatMap(row=>row.logoUrl?[row.logoUrl]:[]));
+  return rows.map(row=>({...row,logoUrl:row.logoUrl?resolveImageUrl(row.logoUrl,signed):null}));
 });
 export const listCatalogBrands=createServerFn({method:"GET"}).handler(async()=>{
  const client=publicServerClient();
  const {data,error}=await client.from("catalog_brands").select("id,name,description,logo_url,catalog_products(id)").order("name");
  if(error)throw new Error("Brands are temporarily unavailable.");
- return (data??[]).map(row=>({id:row.id,name:row.name,description:row.description,logoUrl:row.logo_url,productCount:Array.isArray(row.catalog_products)?row.catalog_products.length:0})).filter(row=>row.productCount>0);
+ const rows=(data??[]).map(row=>({id:row.id,name:row.name,description:row.description,logoUrl:row.logo_url,productCount:Array.isArray(row.catalog_products)?row.catalog_products.length:0})).filter(row=>row.productCount>0);const signed=await signedAssetMap(rows.flatMap(row=>row.logoUrl?[row.logoUrl]:[]));
+ return rows.map(row=>({...row,logoUrl:row.logoUrl?resolveImageUrl(row.logoUrl,signed):null}));
 });
 const enquirySchema=z.object({name:z.string().trim().min(1).max(100),company:z.string().trim().max(120),email:z.string().trim().email().max(254),phone:z.string().trim().min(7).max(30),city:z.string().trim().max(100),message:z.string().trim().min(1).max(2000),items:z.array(z.object({productId:idSchema,quantity:z.number().int().min(1).max(1000000)})).min(1).max(30)});
 export const submitCatalogEnquiry=createServerFn({method:"POST"}).inputValidator((input:unknown)=>enquirySchema.parse(input)).handler(async({data})=>{
@@ -109,8 +113,8 @@ export const adminSaveCategory=createServerFn({method:"POST"}).middleware([requi
 export const adminDeleteCategory=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:{id:string})=>({id:idSchema.parse(input.id)})).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_categories").delete().eq("id",data.id);if(error)throw new Error("This category still contains products, so it could not be deleted.");return {ok:true};});
 export const adminSaveBrand=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({id:idSchema,name:z.string().trim().min(1).max(120),description:z.string().trim().max(500),logoUrl:z.string().trim().max(1000),categoryIds:z.array(idSchema).max(100)}).parse(input)).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_brands").upsert({id:data.id,name:data.name,description:data.description,logo_url:data.logoUrl||null});if(error)throw new Error("Brand could not be saved.");const {error:clearError}=await context.supabase.from("catalog_category_brands").delete().eq("brand_id",data.id);if(clearError)throw new Error("Brand categories could not be updated.");if(data.categoryIds.length){const {error:linkError}=await context.supabase.from("catalog_category_brands").insert(data.categoryIds.map(category_id=>({category_id,brand_id:data.id})));if(linkError)throw new Error("Brand categories could not be updated.");}return {ok:true};});
 export const adminDeleteBrand=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:{id:string})=>({id:idSchema.parse(input.id)})).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_brands").delete().eq("id",data.id);if(error)throw new Error("Brand could not be deleted.");return {ok:true};});
-const productSchema=z.object({id:idSchema,productName:z.string().trim().min(1).max(300),categoryId:idSchema,brandId:z.string().max(120),subcategory:z.string().trim().max(120),model:z.string().trim().max(120),shortDescription:z.string().trim().max(500),description:z.string().trim().max(5000),imageUrl:z.string().trim().min(1).max(1000),availability:z.string().trim().min(1).max(200),featured:z.boolean(),newProduct:z.boolean(),features:z.array(z.string().trim().min(1).max(200)).max(50),applications:z.array(z.string().trim().min(1).max(200)).max(50),specifications:z.record(z.string(),z.string().trim().max(300)).default({})});
-export const adminSaveProduct=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>productSchema.parse(input)).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_products").upsert({id:data.id,product_name:data.productName,category_id:data.categoryId,brand_id:data.brandId||null,subcategory:data.subcategory,model:data.model||null,short_description:data.shortDescription,description:data.description,availability:data.availability,featured:data.featured,new_product:data.newProduct,features:data.features,applications:data.applications});if(error)throw new Error("Product could not be saved.");const {error:clearSpecsError}=await context.supabase.from("product_specifications").delete().eq("product_id",data.id);if(clearSpecsError)throw new Error("Product was saved, but its specifications could not be updated.");const specs=Object.entries(data.specifications).filter(([name,value])=>name.trim()&&value.trim()).map(([name,value],position)=>({product_id:data.id,name:name.trim(),value:value.trim(),position}));if(specs.length){const {error:specError}=await context.supabase.from("product_specifications").insert(specs);if(specError)throw new Error("Product was saved, but its specifications could not be updated.");}const {data:existingImages,error:lookupError}=await context.supabase.from("product_images").select("id").eq("product_id",data.id).eq("is_primary",true).limit(1);if(lookupError)throw new Error("Product image could not be updated.");const existing=existingImages?.[0];const imageRow={image_url:data.imageUrl,alt_text:data.productName,position:0,is_primary:true};const {error:imageError}=existing?await context.supabase.from("product_images").update(imageRow).eq("id",existing.id):await context.supabase.from("product_images").insert({...imageRow,product_id:data.id});if(imageError)throw new Error("The product was saved, but its image could not be updated.");return {ok:true};});
+const productSchema=z.object({id:idSchema,productName:z.string().trim().min(1).max(300),categoryId:idSchema,brandId:z.string().max(120),subcategory:z.string().trim().max(120),model:z.string().trim().max(120),shortDescription:z.string().trim().max(500),description:z.string().trim().max(5000),imageUrls:z.array(z.string().trim().min(1).max(1000)).min(1).max(12),availability:z.string().trim().min(1).max(200),featured:z.boolean(),newProduct:z.boolean(),features:z.array(z.string().trim().min(1).max(200)).max(50),applications:z.array(z.string().trim().min(1).max(200)).max(50),specifications:z.record(z.string(),z.string().trim().max(300)).default({})});
+export const adminSaveProduct=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>productSchema.parse(input)).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_products").upsert({id:data.id,product_name:data.productName,category_id:data.categoryId,brand_id:data.brandId||null,subcategory:data.subcategory,model:data.model||null,short_description:data.shortDescription,description:data.description,availability:data.availability,featured:data.featured,new_product:data.newProduct,features:data.features,applications:data.applications});if(error)throw new Error("Product could not be saved.");if(data.brandId){const {error:associationError}=await context.supabase.from("catalog_category_brands").upsert({category_id:data.categoryId,brand_id:data.brandId});if(associationError)throw new Error("Product saved, but its brand/category association could not be updated.");}const {error:clearSpecsError}=await context.supabase.from("product_specifications").delete().eq("product_id",data.id);if(clearSpecsError)throw new Error("Product was saved, but its specifications could not be updated.");const specs=Object.entries(data.specifications).filter(([name,value])=>name.trim()&&value.trim()).map(([name,value],position)=>({product_id:data.id,name:name.trim(),value:value.trim(),position}));if(specs.length){const {error:specError}=await context.supabase.from("product_specifications").insert(specs);if(specError)throw new Error("Product was saved, but its specifications could not be updated.");}const {error:deleteImagesError}=await context.supabase.from("product_images").delete().eq("product_id",data.id);if(deleteImagesError)throw new Error("Product was saved, but its images could not be updated.");const imageRows=data.imageUrls.map((image_url,position)=>({product_id:data.id,image_url,alt_text:data.productName,position,is_primary:position===0}));const {error:imageError}=await context.supabase.from("product_images").insert(imageRows);if(imageError)throw new Error("The product was saved, but its images could not be updated.");return {ok:true};});
 export const adminDeleteProduct=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:{id:string})=>({id:idSchema.parse(input.id)})).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("catalog_products").update({active:false}).eq("id",data.id);if(error)throw new Error("Product could not be removed.");return {ok:true};});
 export const adminUpdateEnquiryStatus=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator((input:{id:string;status:string})=>z.object({id:idSchema,status:statusSchema}).parse(input)).handler(async({data,context})=>{await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from("enquiries").update({status:data.status}).eq("id",data.id);if(error)throw new Error("Enquiry status could not be updated.");return {ok:true};});
 export type CategoryBrandPair={categoryId:string;brandId:string};

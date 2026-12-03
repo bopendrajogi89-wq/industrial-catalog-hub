@@ -68,7 +68,7 @@ export function SiteHeader() {
           <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setSearchOpen((v) => !v)} aria-label="Search products">
             {searchOpen ? <X /> : <Search />}
           </Button>
-          <Button asChild size="sm" className="hidden rounded-full px-5 sm:inline-flex">
+        <Button asChild size="sm" className="hidden rounded-full px-5 sm:inline-flex">
             <Link to="/enquiry" search={{ product: "" }}>Get a Quote</Link>
           </Button>
           <Button variant="ghost" size="icon" className="rounded-full lg:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">

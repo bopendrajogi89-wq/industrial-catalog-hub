@@ -29,6 +29,13 @@
       "when": 1795159363909,
       "tag": "0003_public_catalog_policy_helper_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796267402671,
+      "tag": "0004_limit_role_checks_to_signed_in_users",
+      "breakpoints": true
     }
   ]
 }

@@ -1,202 +1,36 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Send } from "lucide-react";
-import { useRef, useState } from "react";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ListPlus, Send } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EnquiryForm } from "@/components/enquiry-form";
-import { ProductCard } from "@/components/product-card";
-import { getProduct, products, type Product } from "@/lib/products";
+import { useEnquiryCart, useMarketplaceData } from "@/components/marketplace-shell";
+import { getCatalogProduct, recordProductView, type CatalogProduct } from "@/lib/marketplace.functions";
+import { useServerFn } from "@tanstack/react-start";
 
-export const Route = createFileRoute("/products/$productId")({
-  loader: ({ params }) => {
-    const product = getProduct(params.productId);
-    if (!product) throw notFound();
-    return product;
-  },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: loaderData ? `${loaderData.productName} | Agarwal Industrial Mart` : "Product not found | Agarwal Industrial Mart" },
-      { name: "description", content: loaderData?.shortDescription ?? "Industrial product details." },
-      { property: "og:title", content: loaderData?.productName ?? "Industrial Product" },
-      { property: "og:description", content: loaderData?.shortDescription ?? "Industrial product details." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Detail,
-});
+export const Route=createFileRoute("/products/$productId")({loader:async({params})=>{try{return await getCatalogProduct({data:{productId:params.productId}});}catch{throw notFound();}},head:({loaderData})=>({meta:[
+ {title:loaderData?`${loaderData.productName} | Agarwal Industrial Mart`:"Industrial Product | Agarwal Industrial Mart"},
+ {name:"description",content:loaderData?.shortDescription??"Industrial product information and specifications."},
+ {property:"og:title",content:loaderData?.productName??"Industrial Product"},
+ {property:"og:description",content:loaderData?.shortDescription??"Industrial product information and specifications."},
+ {property:"og:type",content:"product"},{name:"twitter:card",content:"summary"},
+]}),component:ProductDetail});
 
-function Detail() {
-  const product = Route.useLoaderData();
-  const gallery = product.galleryImages.length ? product.galleryImages : [product.image];
-  const [active, setActive] = useState(0);
-  const sameCategory = products.filter((item) => item.category === product.category && item.id !== product.id);
-  const others = products.filter((item) => item.category !== product.category && item.id !== product.id);
-  const related = [...sameCategory, ...others];
-
-  return (
-    <>
-      <div className="page-shell flex items-center gap-2 py-5 text-sm text-muted-foreground">
-        <Link to="/products" search={{ q: "" }} className="inline-flex items-center gap-1.5 hover:text-foreground">
-          <ArrowLeft className="size-4" /> Products
-        </Link>
-        <span className="opacity-40">/</span>
-        <span className="truncate">{product.subcategory}</span>
-      </div>
-
-      <section className="page-shell grid gap-12 pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className="overflow-hidden rounded-3xl bg-surface p-8 sm:p-14">
-            <img src={gallery[active]} alt={product.productName} className="aspect-square w-full object-contain" />
-          </div>
-          {gallery.length > 1 && (
-            <div className="mt-4 flex gap-3">
-              {gallery.map((image, index) => (
-                <button
-                  key={image}
-                  type="button"
-                  onClick={() => setActive(index)}
-                  aria-label={`View image ${index + 1}`}
-                  className={`size-20 overflow-hidden rounded-xl bg-surface p-2 transition-all ${active === index ? "ring-2 ring-primary" : "opacity-70 hover:opacity-100"}`}
-                >
-                  <img src={image} alt="" className="h-full w-full object-contain" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div>
-          <p className="tech-label text-primary">{product.category}</p>
-          <h1 className="mt-4 text-2xl font-extrabold leading-tight sm:text-4xl">{product.productName}</h1>
-          <p className="mt-6 text-base leading-8 text-muted-foreground">{product.description}</p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Button asChild size="lg" className="rounded-full px-7">
-              <Link to="/enquiry" search={{ product: product.productName }}><Send /> Enquire about this product</Link>
-            </Button>
-            <span className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <span className="size-2 rounded-full bg-primary" />{product.availability}
-            </span>
-          </div>
-
-          <div className="mt-12">
-            <h2 className="tech-label text-muted-foreground">Technical specifications</h2>
-            <dl className="mt-5 grid gap-px overflow-hidden rounded-2xl bg-hairline sm:grid-cols-2">
-              {Object.entries(product.specifications).map(([key, value]) => (
-                <div key={key} className="bg-background p-4">
-                  <dt className="tech-label text-[10px] text-muted-foreground">{key}</dt>
-                  <dd className="mt-1.5 font-semibold">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="mt-12 grid gap-10 sm:grid-cols-2">
-            <div>
-              <h2 className="tech-label text-muted-foreground">Key features</h2>
-              <List items={product.features} />
-            </div>
-            <div>
-              <h2 className="tech-label text-muted-foreground">Applications</h2>
-              <List items={product.applications} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {related.length > 0 && (
-        <section className="border-t border-hairline">
-          <div className="page-shell section-space">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6">
-              <div>
-                <p className="tech-label text-primary">Same category</p>
-                <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Related products</h2>
-                <p className="mt-2 text-sm text-muted-foreground">Swipe or use the arrows to see all {related.length} products.</p>
-              </div>
-              <div className="hidden items-center gap-2 sm:flex">
-                <Link to="/categories" className="group inline-flex items-center gap-2 text-sm font-semibold">
-                  All categories <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </div>
-            </div>
-            <RelatedScroller products={related} />
-          </div>
-        </section>
-      )}
-
-      <section className="border-t border-hairline bg-surface">
-        <div className="page-shell section-space max-w-4xl">
-          <p className="tech-label text-primary">Product enquiry</p>
-          <h2 className="mb-8 mt-3 text-3xl font-bold sm:text-4xl">Request details</h2>
-          <EnquiryForm productName={product.productName} />
-        </div>
-      </section>
-    </>
-  );
+function ProductDetail(){const product=Route.useLoaderData();const {products}=useMarketplaceData();const cart=useEnquiryCart();const navigate=useNavigate();const recordView=useServerFn(recordProductView);const [active,setActive]=useState(0);const gallery=product.galleryImages.length?product.galleryImages:[product.image];
+ useEffect(()=>{void recordView({data:{productId:product.id}}).catch(()=>undefined);},[product.id,recordView]);
+ const related=useMemo(()=>[...products.filter(item=>item.id!==product.id&&item.categoryId===product.categoryId),...products.filter(item=>item.id!==product.id&&item.categoryId!==product.categoryId)],[product.id,product.categoryId,products]);
+ const inList=cart.items.some(item=>item.productId===product.id);
+ const requestQuote=()=>{cart.add(product);void navigate({to:"/enquiry",search:{product:product.productName}});};
+ return <div className="grid gap-8">
+  <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><Link to="/" search={{q:""}} className="hover:text-foreground">Home</Link><span>/</span><Link to="/categories/$categorySlug" params={{categorySlug:product.categoryId}} className="hover:text-foreground">{product.category}</Link>{product.brand&&<><span>/</span><Link to="/brands" className="hover:text-foreground">{product.brand}</Link></>}<span>/</span><span className="max-w-[40ch] truncate text-foreground">{product.productName}</span></nav>
+  <div className="grid gap-8 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+   <div><div className="overflow-hidden rounded-xl bg-card p-5 sm:p-8"><img src={gallery[active]??product.image} alt={product.productName} className="aspect-square max-h-[620px] w-full object-contain"/></div>{gallery.length>1&&<div className="mt-3 flex gap-2 overflow-x-auto">{gallery.map((image,index)=><Button key={`${image}-${index}`} type="button" variant={active===index?"secondary":"ghost"} size="icon" aria-label={`View image ${index+1}`} onClick={()=>setActive(index)} className="size-[68px] shrink-0 rounded-md bg-card p-2"><img src={image} alt="" className="size-full object-contain"/></Button>)}</div>}</div>
+   <div className="grid content-start gap-5"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{product.category} · {product.subcategory}</p><h1 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-4xl">{product.productName}</h1><p className="mt-3 text-sm text-muted-foreground">{product.brand??"Industrial product"}{product.model?` · ${product.model}`:""}</p></div><p className="text-sm leading-7 text-muted-foreground">{product.description}</p><div className="flex flex-wrap items-center gap-3"><span className="rounded-full bg-secondary px-3 py-1.5 text-xs text-muted-foreground">{product.availability}</span><span className="text-xs text-muted-foreground">Price: Request a quote</span></div><div className="grid gap-2 sm:grid-cols-2"><Button size="lg" className="rounded-full" onClick={requestQuote}><Send/>Request a Quote</Button><Button size="lg" variant={inList?"secondary":"outline"} className="rounded-full" onClick={()=>cart.add(product)}><ListPlus/>{inList?"Added to Enquiry":"Add to Enquiry"}</Button></div>
+    <section className="mt-3"><h2 className="font-display text-lg font-bold">Technical specifications</h2><dl className="mt-3 divide-y divide-border rounded-lg bg-card px-4">{Object.entries(product.specifications).map(([name,value])=><div key={name} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-4 py-3 text-xs"><dt className="text-muted-foreground">{name}</dt><dd className="font-medium">{value}</dd></div>)}</dl></section>
+    <div className="grid gap-6 sm:grid-cols-2"><List title="Features" items={product.features}/><List title="Applications" items={product.applications}/></div>
+   </div>
+  </div>
+  {related.length>0&&<section className="grid gap-4 border-t border-border pt-7"><div className="flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{related.length} more in the catalog</p><h2 className="mt-2 font-display text-2xl font-bold">Related products</h2></div><Link to="/products" search={{q:"",category:"",brand:""}} className="text-xs font-semibold text-muted-foreground">Full catalog <ArrowUpRight className="inline size-3.5"/></Link></div><div className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-3">{related.map(item=><div key={item.id} className="w-[230px] shrink-0 snap-start"><MiniRelated product={item}/></div>)}</div></section>}
+  <div className="flex items-center justify-between border-t border-border pt-5"><Link to="/products" search={{q:"",category:"",brand:""}} className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4"/>Back to products</Link><Button variant="ghost" size="sm" onClick={requestQuote}>Enquire by email <ArrowRight/></Button></div>
+ </div>;
 }
-
-function RelatedScroller({ products }: { products: Product[] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [atStart, setAtStart] = useState(true);
-  const [atEnd, setAtEnd] = useState(false);
-  const updateBounds = () => {
-    const track = trackRef.current;
-    if (!track) return;
-    setAtStart(track.scrollLeft <= 2);
-    setAtEnd(track.scrollLeft + track.clientWidth >= track.scrollWidth - 2);
-  };
-  const scroll = (dir: "left" | "right") => {
-    const track = trackRef.current;
-    if (!track) return;
-    const card = track.firstElementChild as HTMLElement | null;
-    const gap = 20;
-    const step = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.75;
-    track.scrollBy({ left: dir === "left" ? -step : step, behavior: "smooth" });
-    setTimeout(updateBounds, 350);
-  };
-  return (
-    <div className="relative mt-12">
-      <div
-        ref={trackRef}
-        onScroll={updateBounds}
-        className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 [scrollbar-width:thin] sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10"
-      >
-        {products.map((item) => (
-          <div key={item.id} className="w-[72vw] shrink-0 snap-start sm:w-[46%] lg:w-[24%] xl:w-[20%]">
-            <ProductCard product={item} />
-          </div>
-        ))}
-      </div>
-      <button
-        type="button"
-        onClick={() => scroll("left")}
-        disabled={atStart}
-        aria-label="Scroll related products left"
-        className={`absolute -left-3 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary disabled:opacity-0 lg:flex ${atStart ? "pointer-events-none" : ""}`}
-      >
-        <ChevronLeft className="size-5" />
-      </button>
-      <button
-        type="button"
-        onClick={() => scroll("right")}
-        disabled={atEnd}
-        aria-label="Scroll related products right"
-        className={`absolute -right-3 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-background/90 p-2 text-foreground shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] ring-1 ring-hairline backdrop-blur-sm transition-all hover:bg-background hover:text-primary disabled:opacity-0 lg:flex ${atEnd ? "pointer-events-none" : ""}`}
-      >
-        <ChevronRight className="size-5" />
-      </button>
-    </div>
-  );
-}
-
-function List({ items }: { items: string[] }) {
-  return (
-    <ul className="mt-5 grid gap-3.5">
-      {items.map((item) => (
-        <li key={item} className="flex gap-2.5 text-sm leading-6">
-          <Check className="mt-0.5 size-4 shrink-0 text-primary" />{item}
-        </li>
-      ))}
-    </ul>
-  );
-}
+function List({title,items}:{title:string;items:string[]}){return <section><h2 className="font-display text-lg font-bold">{title}</h2><ul className="mt-3 grid gap-2">{items.map(item=><li key={item} className="flex gap-2 text-xs leading-5 text-muted-foreground"><Check className="mt-0.5 size-3.5 shrink-0 text-primary"/>{item}</li>)}</ul></section>}
+function MiniRelated({product}:{product:CatalogProduct}){return <article className="marketplace-feature-card h-full"><Link to="/products/$productId" params={{productId:product.id}} className="marketplace-feature-image block p-3"><img src={product.image} alt={product.productName} loading="lazy"/></Link><p className="mt-3 truncate text-[10px] font-bold uppercase tracking-[0.12em] text-primary">{product.brand||product.subcategory}</p><Link to="/products/$productId" params={{productId:product.id}} className="mt-1 line-clamp-2 min-h-10 text-xs font-semibold">{product.productName}</Link></article>}

@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { BUSINESS_EMAIL } from "@/lib/products";
-import { useMarketplaceCart } from "@/components/marketplace-shell";
 
 export const Route = createFileRoute("/enquiry")({
   validateSearch: (search: Record<string, unknown>) => ({ product: typeof search["product"] === "string" ? String(search["product"]).slice(0, 300) : "" }),
@@ -21,16 +20,17 @@ export const Route = createFileRoute("/enquiry")({
 function Enquiry() {
   const { product } = Route.useSearch();
   return (
-    <div className="page-shell grid gap-12 pb-24 pt-14 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] xl:gap-12">
       <div>
-        <p className="tech-label text-primary">Contact us</p>
-        <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-6xl">Send your requirement</h1>
-        <p className="mt-6 max-w-md leading-8 text-muted-foreground">
-          Share the product, quantity and application you need. Our team will respond by email.
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Product enquiry</p>
+        <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">Send your requirement</h1>
+        <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">
+          Review your products and quantities, then tell our team what you need. Your request is saved for follow-up.
         </p>
-        <div className="mt-10 border-t border-hairline pt-6">
-          <p className="tech-label text-muted-foreground">Email</p>
-          <a href={`mailto:${BUSINESS_EMAIL}`} className="mt-1 inline-block font-semibold underline-offset-4 hover:underline">{BUSINESS_EMAIL}</a>
+        <div className="mt-8 rounded-lg bg-card p-5">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">Email contact</p>
+          <a href={`mailto:${BUSINESS_EMAIL}`} className="mt-2 inline-block font-semibold underline-offset-4 hover:underline">{BUSINESS_EMAIL}</a>
+          <p className="mt-2 text-xs text-muted-foreground">No WhatsApp messaging is used for enquiries.</p>
         </div>
       </div>
       <EnquiryForm productName={product} />
